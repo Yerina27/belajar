@@ -3,51 +3,38 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kuis Ceria Seni Rupa - Kelas 3 SD</title>
-    <!-- Menggunakan Google Fonts yang ramah anak dan mudah dibaca -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
-    <!-- Tailwind CSS untuk styling responsif dan rapi -->
+    <title>Kuis Seru Bahasa Indonesia - Kelas 3 SD</title>
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Nunito & Fredoka untuk tampilan ramah anak -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Tone.js untuk efek suara ceria tanpa URL eksternal -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
     <style>
-        /* Konfigurasi Font dan Animasi Kustom */
         body {
             font-family: 'Nunito', sans-serif;
-            background-color: #FFFBEB;
-            background-image: 
-                radial-gradient(#FDE68A 2px, transparent 2px),
-                radial-gradient(#BAE6FD 2px, #FFFBEB 2px);
-            background-size: 40px 40px;
-            background-position: 0 0, 20px 20px;
+            background: linear-gradient(135deg, #E0F2FE 0%, #FEF9C3 50%, #FCE7F3 100%);
+            min-height: 100vh;
             overflow-x: hidden;
-            user-select: none;
         }
-
-        h1, h2, h3, .font-display {
+        h1, h2, h3, .font-fredoka {
             font-family: 'Fredoka', sans-serif;
         }
-
-        /* Efek tombol 3D ceria */
-        .btn-3d {
-            transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
-            box-shadow: 0 5px 0 rgba(0, 0, 0, 0.15);
-        }
-        .btn-3d:active:not(:disabled) {
-            transform: translateY(4px);
-            box-shadow: 0 1px 0 rgba(0, 0, 0, 0.15);
-        }
-
-        /* Animasi mengambang untuk ikon dekoratif */
+        /* Animasi lembut dan ceria */
         @keyframes float {
-            0%, 100% { transform: translateY(0px) rotate(0deg); }
-            50% { transform: translateY(-8px) rotate(3deg); }
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
         }
         .animate-float {
-            animation: float 3.5s ease-in-out infinite;
+            animation: float 3s ease-in-out infinite;
         }
-
-        /* Animasi getar saat jawaban salah */
+        @keyframes popIn {
+            0% { transform: scale(0.9); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
         @keyframes shake {
             0%, 100% { transform: translateX(0); }
             20%, 60% { transform: translateX(-6px); }
@@ -56,827 +43,798 @@
         .animate-shake {
             animation: shake 0.4s ease-in-out;
         }
-
-        /* Animasi pop saat jawaban benar atau muncul kartu */
-        @keyframes popIn {
-            0% { opacity: 0; transform: scale(0.92) translateY(10px); }
-            100% { opacity: 1; transform: scale(1) translateY(0); }
+        /* Efek tombol 3D ramah anak */
+        .btn-3d {
+            transition: all 0.15s ease;
+            box-shadow: 0 5px 0 rgba(0, 0, 0, 0.15);
         }
-        .animate-pop {
-            animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        .btn-3d:active:not(:disabled) {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 rgba(0, 0, 0, 0.15);
         }
-
-        /* Custom Scrollbar untuk rangkuman hasil */
-        ::-webkit-scrollbar {
-            width: 8px;
+        .option-btn {
+            transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
         }
-        ::-webkit-scrollbar-track {
-            background: #FEF3C7;
-            border-radius: 10px;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #F59E0B;
-            border-radius: 10px;
+        .option-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
         }
     </style>
 </head>
-<body class="min-h-screen flex flex-col items-center justify-center p-3 sm:p-6 text-slate-800">
+<body class="text-slate-800 flex flex-col items-center justify-center p-3 sm:p-6">
 
-    <!-- Tombol Kontrol Suara (Mute/Unmute) di Pojok Kanan Atas -->
-    <div class="w-full max-w-2xl flex justify-between items-center mb-3 px-1">
-        <div class="flex items-center gap-2 bg-white/90 backdrop-blur px-3 py-1.5 rounded-full shadow-sm border-2 border-amber-200">
-            <span class="text-xl">🎨</span>
-            <span class="font-display font-semibold text-amber-700 text-sm sm:text-base">Seni Rupa Kelas 3 SD</span>
-        </div>
-        <button id="soundToggleBtn" onclick="toggleSound()" aria-label="Pengaturan Suara"
-            class="btn-3d bg-white hover:bg-amber-50 text-slate-700 font-bold px-3.5 py-1.5 rounded-full border-2 border-amber-300 flex items-center gap-1.5 text-sm cursor-pointer">
-            <span id="soundIcon">🔊</span>
-            <span id="soundText" class="hidden sm:inline">Suara Aktif</span>
-        </button>
-    </div>
+    <!-- Dekorasi Latar Belakang -->
+    <div class="fixed top-6 left-6 text-4xl opacity-40 pointer-events-none animate-float hidden sm:block">☁️</div>
+    <div class="fixed top-12 right-10 text-4xl opacity-40 pointer-events-none animate-float hidden sm:block" style="animation-delay: 1s;">✏️</div>
+    <div class="fixed bottom-8 left-10 text-4xl opacity-40 pointer-events-none animate-float hidden sm:block" style="animation-delay: 1.5s;">📚</div>
+    <div class="fixed bottom-10 right-8 text-4xl opacity-40 pointer-events-none animate-float hidden sm:block" style="animation-delay: 0.5s;">⭐</div>
 
     <!-- Kontainer Utama Aplikasi -->
-    <main class="w-full max-w-2xl bg-white rounded-3xl shadow-xl border-4 border-amber-300 overflow-hidden relative">
+    <main class="w-full max-w-2xl bg-white/95 backdrop-blur-sm rounded-3xl shadow-xl border-4 border-sky-200 overflow-hidden relative z-10">
         
-        <!-- ==========================================
-             1. LAYAR AWAL (START SCREEN)
-             ========================================== -->
-        <section id="startScreen" class="p-6 sm:p-10 text-center animate-pop">
-            <!-- Ilustrasi SVG Palet Lukis & Kuas Ceria -->
-            <div class="w-28 h-28 mx-auto mb-4 bg-gradient-to-br from-amber-100 to-orange-100 rounded-full flex items-center justify-center border-4 border-amber-300 shadow-inner animate-float">
-                <svg class="w-16 h-16" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M32 8C17.64 8 6 18.75 6 32C6 45.25 17.64 56 32 56C35.8 56 38.5 53.3 38.5 49.8C38.5 48.2 37.9 46.8 36.9 45.7C36 44.7 35.5 43.4 35.5 42C35.5 38.7 38.2 36 41.5 36H46C52.6 36 58 30.6 58 24C58 14.5 46.2 8 32 8Z" fill="#FDE68A" stroke="#D97706" stroke-width="3"/>
-                    <circle cx="19" cy="26" r="4.5" fill="#EF4444"/>
-                    <circle cx="28" cy="18" r="4.5" fill="#F59E0B"/>
-                    <circle cx="41" cy="19" r="4.5" fill="#3B82F6"/>
-                    <circle cx="47" cy="28" r="4.5" fill="#10B981"/>
-                    <circle cx="18" cy="38" r="4.5" fill="#8B5CF6"/>
-                </svg>
+        <!-- Header Bar -->
+        <header class="bg-gradient-to-r from-sky-500 via-blue-500 to-indigo-500 text-white p-4 sm:px-6 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <span class="text-2xl sm:text-3xl bg-white/20 p-1.5 rounded-2xl">📖</span>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-bold tracking-wide leading-tight">Bahasa Indonesia</h1>
+                    <p class="text-xs sm:text-sm text-sky-100 font-semibold">Kuis Interaktif Kelas 3 SD</p>
+                </div>
             </div>
+            <!-- Tombol Kontrol Suara -->
+            <button id="soundToggleBtn" onclick="toggleSound()" class="bg-white/20 hover:bg-white/30 text-white px-3 py-1.5 rounded-xl text-sm font-bold flex items-center gap-1.5 transition" title="Suara Efek">
+                <span id="soundIcon">🔊</span>
+                <span class="hidden sm:inline" id="soundText">Suara Aktif</span>
+            </button>
+        </header>
 
-            <span class="inline-block bg-sky-100 text-sky-700 font-bold text-xs sm:text-sm px-3.5 py-1 rounded-full mb-2 border border-sky-200">
-                ✨ Kuis Interaktif & Edukatif ✨
-            </span>
-            <h1 class="text-3xl sm:text-4xl font-bold text-slate-800 mb-3 tracking-tight">
-                Petualangan <span class="text-amber-500">Seni Rupa</span>
-            </h1>
-            <p class="text-slate-600 text-base sm:text-lg mb-6 max-w-md mx-auto leading-relaxed">
-                Ayo uji pengetahuanmu tentang warna, gambar dekoratif, serta karya seni rupa 2 dimensi dan 3 dimensi!
+        <!-- ==================== 1. HALAMAN AWAL (WELCOME SCREEN) ==================== -->
+        <section id="startScreen" class="p-6 sm:p-8 text-center animate-pop">
+            <div class="inline-block bg-amber-100 border-2 border-amber-300 rounded-full px-4 py-1 text-amber-800 font-bold text-xs sm:text-sm mb-4">
+                ✨ Ayo Belajar Sambil Bermain! ✨
+            </div>
+            
+            <div class="text-6xl sm:text-7xl mb-3 animate-float">🎒</div>
+            <h2 class="text-2xl sm:text-3xl font-bold text-slate-800 mb-2">Selamat Datang, Hebat!</h2>
+            <p class="text-slate-600 text-sm sm:text-base mb-6 max-w-md mx-auto">
+                Siap menguji kemampuan Bahasa Indonesiamu? Ada <strong>15 soal seru</strong> yang sudah menantimu. Yuk, tulis namamu dulu di bawah ini!
             </p>
 
-            <!-- Kotak Petunjuk Singkat -->
-            <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-4 mb-6 text-left max-w-md mx-auto">
-                <h2 class="font-display font-semibold text-amber-800 text-base mb-2 flex items-center gap-2">
-                    <span>📌</span> Petunjuk Bermain:
-                </h2>
-                <ul class="text-sm sm:text-base text-slate-700 space-y-1.5">
-                    <li class="flex items-start gap-2">
-                        <span class="text-amber-500 font-bold">•</span>
-                        <span>Terdapat <strong>15 soal</strong> pilihan ganda (A, B, C, D).</span>
-                    </li>
-                    <li class="flex items-start gap-2">
-                        <span class="text-amber-500 font-bold">•</span>
-                        <span>Pilih jawaban yang paling tepat untuk melihat penjelasan serunya.</span>
-                    </li>
-                    <li class="flex items-start gap-2">
-                        <span class="text-amber-500 font-bold">•</span>
-                        <span>Kumpulkan nilai tertinggi hingga <strong>100 poin</strong>!</span>
-                    </li>
-                </ul>
-            </div>
-
-            <!-- Input Nama Siswa -->
-            <div class="max-w-md mx-auto mb-6">
-                <label for="studentNameInput" class="block text-left font-bold text-slate-700 text-sm mb-1.5 ml-1">
-                    Siapa namamu? <span class="text-slate-400 font-normal">(Boleh dikosongkan)</span>
+            <!-- Kotak Input Nama -->
+            <div class="max-w-sm mx-auto mb-6 text-left">
+                <label for="studentNameInput" class="block text-sm font-extrabold text-slate-700 mb-1.5 ml-1">
+                    Nama Lengkap / Panggilan:
                 </label>
-                <input type="text" id="studentNameInput" maxlength="25" placeholder="Ketik namamu di sini, misal: Budi..."
-                    class="w-full px-4 py-3.5 rounded-2xl border-2 border-slate-300 focus:border-amber-400 focus:outline-none text-base sm:text-lg font-semibold text-slate-700 bg-slate-50 focus:bg-white transition-colors">
+                <input 
+                    type="text" 
+                    id="studentNameInput" 
+                    placeholder="Contoh: Budi Santoso" 
+                    maxlength="35"
+                    class="w-full px-4 py-3.5 rounded-2xl border-3 border-sky-300 bg-sky-50/50 focus:bg-white focus:border-sky-500 focus:outline-none text-base sm:text-lg font-bold text-slate-800 placeholder-slate-400 transition"
+                >
+                <!-- Pesan Peringatan Kustom (Pengganti alert) -->
+                <p id="nameErrorMsg" class="hidden text-rose-600 text-xs sm:text-sm font-bold mt-2 ml-1 flex items-center gap-1">
+                    <span>⚠️</span> Tuliskan namamu terlebih dahulu ya sebelum mulai!
+                </p>
             </div>
 
-            <!-- Tombol Mulai -->
-            <button onclick="startQuiz()"
-                class="btn-3d w-full max-w-md bg-gradient-to-r from-emerald-400 to-teal-500 hover:from-emerald-500 hover:to-teal-600 text-white font-display font-bold text-xl sm:text-2xl py-4 px-8 rounded-2xl border-2 border-emerald-600 cursor-pointer flex items-center justify-center gap-2 mx-auto">
-                <span>Mulai Kuis!</span>
-                <span>🚀</span>
+            <!-- Info Ringkas Materi -->
+            <div class="grid grid-cols-3 gap-2 sm:gap-3 max-w-md mx-auto mb-7 text-xs sm:text-sm">
+                <div class="bg-emerald-50 border border-emerald-200 p-2.5 rounded-2xl">
+                    <div class="text-xl mb-0.5">📝</div>
+                    <div class="font-extrabold text-emerald-800">15 Soal</div>
+                    <div class="text-emerald-600 text-xs">Pilihan A - D</div>
+                </div>
+                <div class="bg-amber-50 border border-amber-200 p-2.5 rounded-2xl">
+                    <div class="text-xl mb-0.5">💡</div>
+                    <div class="font-extrabold text-amber-800">Pembahasan</div>
+                    <div class="text-amber-600 text-xs">Langsung Muncul</div>
+                </div>
+                <div class="bg-purple-50 border border-purple-200 p-2.5 rounded-2xl">
+                    <div class="text-xl mb-0.5">🏆</div>
+                    <div class="font-extrabold text-purple-800">Skor 100</div>
+                    <div class="text-purple-600 text-xs">Sertifikat Nilai</div>
+                </div>
+            </div>
+
+            <button 
+                onclick="startQuiz()" 
+                class="btn-3d w-full sm:w-auto px-10 py-4 bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white font-fredoka text-xl font-bold rounded-2xl tracking-wide cursor-pointer"
+            >
+                🚀 Mulai Kuis Sekarang!
             </button>
         </section>
 
-        <!-- ==========================================
-             2. LAYAR KUIS (QUIZ SCREEN)
-             ========================================== -->
-        <section id="quizScreen" class="hidden p-5 sm:p-8">
-            <!-- Header Progres & Skor -->
+        <!-- ==================== 2. HALAMAN KUIS (QUIZ SCREEN) ==================== -->
+        <section id="quizScreen" class="hidden p-5 sm:p-7">
+            <!-- Baris Info: Nama Siswa, Nomor Soal, & Skor Sementara -->
             <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                <div class="bg-indigo-100 text-indigo-800 font-display font-bold px-3.5 py-1.5 rounded-xl text-sm sm:text-base border border-indigo-200">
-                    Soal <span id="currentQuestionNum">1</span> dari <span id="totalQuestionsNum">15</span>
+                <div class="flex items-center gap-2 bg-sky-50 border border-sky-200 px-3 py-1.5 rounded-xl">
+                    <span class="text-base">🧒</span>
+                    <span id="displayStudentName" class="font-extrabold text-sky-900 text-xs sm:text-sm truncate max-w-[130px] sm:max-w-[180px]">Siswa</span>
                 </div>
+
                 <div class="flex items-center gap-2">
-                    <span id="categoryBadge" class="hidden sm:inline-block bg-amber-100 text-amber-800 font-bold text-xs px-3 py-1.5 rounded-xl border border-amber-200">
-                        Teori Warna
+                    <span class="bg-indigo-100 text-indigo-800 font-extrabold px-3 py-1.5 rounded-xl text-xs sm:text-sm">
+                        Soal <span id="currentQuestionNum">1</span> / <span id="totalQuestionsNum">15</span>
                     </span>
-                    <div class="bg-emerald-100 text-emerald-800 font-display font-bold px-3.5 py-1.5 rounded-xl text-sm sm:text-base border border-emerald-200 flex items-center gap-1">
-                        <span>⭐</span>
-                        <span>Benar: <span id="liveScore">0</span></span>
-                    </div>
+                    <span class="bg-amber-100 text-amber-800 font-extrabold px-3 py-1.5 rounded-xl text-xs sm:text-sm flex items-center gap-1">
+                        <span>⭐</span> <span id="liveScore">0</span>
+                    </span>
                 </div>
             </div>
 
             <!-- Progress Bar -->
-            <div class="w-full bg-slate-100 h-3.5 rounded-full overflow-hidden mb-6 border border-slate-200 p-0.5">
-                <div id="progressBar" class="bg-gradient-to-r from-amber-400 to-orange-500 h-full rounded-full transition-all duration-300" style="width: 6.6%"></div>
+            <div class="w-full bg-slate-200 h-3 rounded-full overflow-hidden mb-5 p-0.5">
+                <div id="progressBar" class="bg-gradient-to-r from-sky-400 to-emerald-400 h-full rounded-full transition-all duration-500" style="width: 6.66%;"></div>
             </div>
 
-            <!-- Area Pertanyaan -->
-            <div id="questionCard" class="bg-sky-50/80 border-2 border-sky-200 rounded-2xl p-5 sm:p-6 mb-5">
-                <div id="visualHintContainer" class="mb-3 hidden"></div>
-                <h2 id="questionText" class="text-lg sm:text-xl font-bold text-slate-800 leading-snug">
-                    Memuat pertanyaan...
-                </h2>
+            <!-- Label Topik Kisi-kisi -->
+            <div class="mb-2">
+                <span id="questionTopic" class="inline-block bg-purple-100 text-purple-800 text-xs font-extrabold px-3 py-1 rounded-full">
+                    Topik Materi
+                </span>
             </div>
+
+            <!-- Kotak Bacaan Opsional (Jika soal memiliki teks bacaan / pasangan kalimat) -->
+            <div id="readingBox" class="hidden bg-amber-50/90 border-2 border-amber-200 rounded-2xl p-3.5 sm:p-4 mb-4 text-sm sm:text-base text-slate-700 leading-relaxed shadow-inner">
+            </div>
+
+            <!-- Teks Pertanyaan -->
+            <h3 id="questionText" class="text-lg sm:text-xl font-extrabold text-slate-800 mb-5 leading-snug">
+                Pertanyaan akan muncul di sini...
+            </h3>
 
             <!-- Pilihan Jawaban A, B, C, D -->
-            <div id="optionsContainer" class="grid grid-cols-1 gap-3 mb-5">
-                <!-- Tombol opsi akan di-render melalui JavaScript -->
+            <div id="optionsContainer" class="space-y-3 mb-5">
+                <!-- Tombol opsi di-render melalui JavaScript -->
             </div>
 
-            <!-- Kotak Umpan Balik Langsung (Instant Feedback) -->
-            <div id="feedbackBox" class="hidden rounded-2xl p-4 sm:p-5 mb-5 border-2 animate-pop">
+            <!-- Kotak Umpan Balik (Feedback) Setelah Menjawab -->
+            <div id="feedbackBox" class="hidden rounded-2xl p-4 mb-5 border-2 animate-pop">
                 <div class="flex items-start gap-3">
-                    <div id="feedbackIcon" class="text-3xl shrink-0 mt-0.5">🎉</div>
+                    <div id="feedbackIcon" class="text-3xl shrink-0">🎉</div>
                     <div>
-                        <h3 id="feedbackTitle" class="font-display font-bold text-lg mb-1">Hebat! Jawabanmu Benar!</h3>
+                        <h4 id="feedbackTitle" class="font-fredoka text-lg font-bold mb-1">Hebat! Jawabanmu Benar!</h4>
                         <p id="feedbackExplanation" class="text-sm sm:text-base leading-relaxed"></p>
                     </div>
                 </div>
             </div>
 
-            <!-- Tombol Lanjut ke Soal Berikutnya -->
-            <div id="nextBtnContainer" class="hidden text-right">
-                <button id="nextBtn" onclick="nextQuestion()"
-                    class="btn-3d w-full sm:w-auto bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 text-white font-display font-bold text-lg py-3.5 px-8 rounded-2xl border-2 border-blue-700 cursor-pointer inline-flex items-center justify-center gap-2">
+            <!-- Tombol Soal Berikutnya -->
+            <div class="flex justify-end">
+                <button 
+                    id="nextQuestionBtn" 
+                    onclick="nextQuestion()" 
+                    class="hidden btn-3d w-full sm:w-auto px-7 py-3.5 bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-600 hover:to-indigo-700 text-white font-fredoka text-lg font-bold rounded-2xl items-center justify-center gap-2 cursor-pointer"
+                >
                     <span id="nextBtnText">Soal Berikutnya</span>
                     <span>➡️</span>
                 </button>
             </div>
         </section>
 
-        <!-- ==========================================
-             3. LAYAR HASIL AKHIR (RESULT SCREEN)
-             ========================================== -->
+        <!-- ==================== 3. HALAMAN HASIL AKHIR (RESULT SCREEN) ==================== -->
         <section id="resultScreen" class="hidden p-6 sm:p-8 text-center animate-pop">
-            <div id="trophyEmoji" class="text-6xl sm:text-7xl mb-3 animate-float">🏆</div>
-            <h2 class="font-display font-bold text-2xl sm:text-3xl text-slate-800 mb-1">
-                Kuis Selesai, <span id="resultStudentName" class="text-amber-500">Sobat Seni</span>!
-            </h2>
-            <p id="resultMessage" class="text-slate-600 text-base sm:text-lg mb-6 font-medium">
-                Luar biasa! Kamu sudah menyelesaikan semua soal dengan semangat!
+            <div id="resultBadge" class="text-6xl sm:text-7xl mb-2 animate-float">🏆</div>
+            <h2 class="text-2xl sm:text-3xl font-bold text-slate-800 mb-1">Kuis Selesai!</h2>
+            <p class="text-slate-600 text-sm sm:text-base mb-5">
+                Selamat ya, <strong id="resultStudentName" class="text-sky-700">Siswa</strong>! Ini hasil belajarmu hari ini:
             </p>
 
             <!-- Kartu Nilai Akhir -->
-            <div class="bg-gradient-to-br from-amber-50 to-orange-50 border-3 border-amber-300 rounded-3xl p-6 mb-6 max-w-md mx-auto shadow-sm">
-                <div class="text-sm font-bold uppercase tracking-wider text-amber-700 mb-1">Nilai Akhir Kamu</div>
-                <div id="finalScoreDisplay" class="font-display font-extrabold text-5xl sm:text-6xl text-amber-500 mb-4 drop-shadow-sm">
-                    100
-                </div>
-                <div class="grid grid-cols-2 gap-3 text-sm sm:text-base">
-                    <div class="bg-emerald-100/90 border border-emerald-300 rounded-2xl py-2.5 px-3 text-emerald-800 font-bold">
-                        ✅ Benar: <span id="finalCorrectCount">15</span>
+            <div class="bg-gradient-to-br from-sky-50 to-indigo-50 border-3 border-sky-200 rounded-3xl p-5 mb-5 max-w-md mx-auto shadow-sm">
+                <div class="text-xs font-extrabold uppercase tracking-wider text-sky-600 mb-1">Nilai Akhir Kamu</div>
+                <div id="finalScoreDisplay" class="font-fredoka text-5xl sm:text-6xl font-bold text-indigo-600 mb-3">100</div>
+                
+                <div class="grid grid-cols-2 gap-3 text-sm">
+                    <div class="bg-emerald-100/80 border border-emerald-200 rounded-2xl p-2.5 text-emerald-900">
+                        <div class="font-extrabold text-lg" id="correctCountDisplay">0</div>
+                        <div class="text-xs font-bold">✅ Jawaban Benar</div>
                     </div>
-                    <div class="bg-rose-100/90 border border-rose-300 rounded-2xl py-2.5 px-3 text-rose-800 font-bold">
-                        ❌ Salah: <span id="finalWrongCount">0</span>
+                    <div class="bg-rose-100/80 border border-rose-200 rounded-2xl p-2.5 text-rose-900">
+                        <div class="font-extrabold text-lg" id="wrongCountDisplay">0</div>
+                        <div class="text-xs font-bold">❌ Jawaban Salah</div>
                     </div>
                 </div>
             </div>
 
-            <!-- Tombol Main Lagi & Lihat Rangkuman -->
-            <div class="flex flex-col sm:flex-row gap-3 justify-center mb-7">
-                <button onclick="restartQuiz()"
-                    class="btn-3d bg-gradient-to-r from-emerald-400 to-teal-500 hover:from-emerald-500 hover:to-teal-600 text-white font-display font-bold text-lg py-3.5 px-7 rounded-2xl border-2 border-emerald-600 cursor-pointer flex items-center justify-center gap-2">
-                    <span>🔄</span>
-                    <span>Main Lagi</span>
+            <!-- Pesan Motivasi -->
+            <div id="motivationBox" class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-4 mb-6 max-w-md mx-auto text-amber-900 font-bold text-sm sm:text-base">
+                Luar biasa! Kamu sangat menguasai materi Bahasa Indonesia kelas 3 SD!
+            </div>
+
+            <!-- Tombol Aksi -->
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-3 mb-6">
+                <button 
+                    onclick="restartQuiz()" 
+                    class="btn-3d w-full sm:w-auto px-7 py-3.5 bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white font-fredoka text-lg font-bold rounded-2xl cursor-pointer"
+                >
+                    🔄 Ulangi Kuis
                 </button>
-                <button onclick="toggleReview()"
-                    class="btn-3d bg-amber-100 hover:bg-amber-200 text-amber-900 font-display font-bold text-lg py-3.5 px-7 rounded-2xl border-2 border-amber-300 cursor-pointer flex items-center justify-center gap-2">
-                    <span>📖</span>
-                    <span id="reviewToggleText">Sembunyikan Pembahasan</span>
+                <button 
+                    onclick="toggleReview()" 
+                    id="toggleReviewBtn"
+                    class="btn-3d w-full sm:w-auto px-7 py-3.5 bg-amber-400 hover:bg-amber-500 text-slate-900 font-fredoka text-lg font-bold rounded-2xl cursor-pointer"
+                >
+                    📋 Lihat Ulasan Jawaban
                 </button>
             </div>
 
-            <!-- Rangkuman Pembahasan Kunci Jawaban -->
-            <div id="reviewSection" class="text-left border-t-2 border-slate-200 pt-6">
-                <h3 class="font-display font-bold text-xl text-slate-800 mb-4 flex items-center gap-2">
-                    <span>📝</span> Rangkuman & Pembahasan Jawaban:
+            <!-- Rincian Ulasan Jawaban (Tersembunyi secara default agar rapi, bisa dibuka) -->
+            <div id="reviewContainer" class="hidden text-left border-t-2 border-slate-200 pt-5 mt-2">
+                <h3 class="font-fredoka text-xl font-bold text-slate-800 mb-4 flex items-center gap-2">
+                    <span>🔍</span> Ulasan Semua Jawaban
                 </h3>
                 <div id="reviewList" class="space-y-3 max-h-96 overflow-y-auto pr-1">
-                    <!-- Item pembahasan akan dimasukkan lewat JS -->
+                    <!-- Daftar ulasan di-render lewat JS -->
                 </div>
             </div>
         </section>
 
     </main>
 
-    <footer class="mt-4 text-center text-xs sm:text-sm text-slate-500 font-medium">
-        Dibuat khusus untuk belajar Seni Rupa Kelas 3 SD 🎨✨
+    <!-- Footer Kecil -->
+    <footer class="mt-4 text-center text-xs text-slate-500 font-semibold">
+        Media Belajar Interaktif Bahasa Indonesia • Kelas 3 SD
     </footer>
 
-    <!-- ==========================================
-         JAVASCRIPT LOGIKA KUIS & AUDIO
-         ========================================== -->
     <script>
         /**
-         * BANK SOAL SENI RUPA KELAS 3 SD (15 SOAL)
-         * Mencakup seluruh 11 kisi-kisi secara merata dengan bahasa ramah anak.
+         * BANK SOAL BAHASA INDONESIA KELAS 3 SD (15 SOAL PILIHAN GANDA A-D)
+         * Mencakup seluruh 10 poin kisi-kisi secara merata dan mudah dipahami siswa kelas 3 SD.
          */
-        const quizData = [
-            // Kisi-kisi 1: Jenis-jenis warna (Primer)
+        const quizQuestions = [
+            // Kisi-kisi 1: Pengertian Ide Pokok, Kalimat Penjelas, Pilihan Kata, Makna Kata (Soal 1 & 2)
             {
-                category: "Jenis Warna",
-                question: "Warna pokok atau warna dasar yang tidak bisa dibuat dari campuran warna lain disebut warna primer. Contoh warna primer adalah...",
+                topic: "Kisi-kisi 1 • Ide Pokok & Kalimat Penjelas",
+                reading: null,
+                question: "Gagasan utama atau inti pembahasan yang menjadi dasar pengembangan sebuah paragraf disebut ....",
                 options: [
-                    "Merah, kuning, dan biru",
-                    "Hijau, oranye, dan ungu",
-                    "Hitam, putih, dan abu-abu",
-                    "Cokelat, merah muda, dan hijau"
-                ],
-                correctIndex: 0,
-                explanation: "Warna primer adalah warna dasar yang terdiri dari 3 warna utama, yaitu Merah, Kuning, dan Biru."
-            },
-            // Kisi-kisi 1: Jenis-jenis warna (Sekunder & Tersier)
-            {
-                category: "Jenis Warna",
-                question: "Warna hijau, oranye (jingga), dan ungu dihasilkan dari pencampuran dua warna dasar. Kelompok warna ini disebut warna...",
-                options: [
-                    "Warna Primer",
-                    "Warna Sekunder",
-                    "Warna Netral",
-                    "Warna Gelap"
+                    "Kalimat penjelas",
+                    "Ide pokok",
+                    "Pilihan kata",
+                    "Tanda baca"
                 ],
                 correctIndex: 1,
-                explanation: "Warna sekunder adalah warna kedua yang lahir dari campuran dua warna primer (contohnya hijau, oranye, dan ungu). Sedangkan campuran primer dan sekunder disebut warna tersier."
+                explanation: "Ide pokok adalah inti atau gagasan utama dalam sebuah paragraf. Sedangkan kalimat yang menjelaskan ide pokok disebut kalimat penjelas."
             },
-            // Kisi-kisi 11: Hasil pencampuran warna (Merah + Kuning)
             {
-                category: "Pencampuran Warna",
-                visualHint: `<div class="flex items-center justify-center gap-2 text-sm font-bold bg-white p-2 rounded-xl border border-sky-200">
-                                <span class="w-6 h-6 rounded-full bg-red-500 inline-block shadow-sm"></span> Merah + 
-                                <span class="w-6 h-6 rounded-full bg-yellow-400 inline-block shadow-sm"></span> Kuning = ❓
-                             </div>`,
-                question: "Jika cat air warna merah dicampur dengan warna kuning, maka akan menghasilkan warna baru yaitu...",
+                topic: "Kisi-kisi 1 • Pilihan Kata & Makna Kata",
+                reading: null,
+                question: "Dalam membuat cerita atau puisi, pemilihan kata yang tepat dan sesuai agar indah dibaca disebut ....",
                 options: [
-                    "Hijau",
-                    "Ungu",
-                    "Oranye (Jingga)",
-                    "Cokelat"
+                    "Pilihan kata (diksi)",
+                    "Kalimat penjelas",
+                    "Ide pokok",
+                    "Judul cerita"
+                ],
+                correctIndex: 0,
+                explanation: "Pilihan kata (diksi) adalah ketepatan memilih kata untuk mengungkapkan gagasan agar mudah dipahami dan enak dibaca. Sedangkan arti dari sebuah kata disebut makna kata."
+            },
+
+            // Kisi-kisi 2: Kata Kerja & Kata Sifat dari teks bacaan piket kelas (Soal 3 & 4)
+            {
+                topic: "Kisi-kisi 2 • Kata Kerja dalam Teks",
+                reading: "<strong>Bacalah teks berikut!</strong><br>“Di sekolah, Ruth mendapatkan tugas untuk bekerja sama membersihkan kelas bersama Rani dan Yanto. Yanto piket menyapu halaman, Rani mengepel lantai, dan Ruth melap kaca kelas. Mereka merasa senang karena kelas menjadi bersih dan nyaman.”",
+                question: "Berdasarkan teks bacaan di atas, pasangan kata yang termasuk <strong>kata kerja</strong> adalah ....",
+                options: [
+                    "senang dan bersih",
+                    "bersih dan nyaman",
+                    "menyapu dan mengepel",
+                    "sekolah dan kelas"
                 ],
                 correctIndex: 2,
-                explanation: "Betul! Merah + Kuning = Oranye (Jingga). Kalau Kuning + Biru = Hijau, dan Merah + Biru = Ungu."
+                explanation: "Kata kerja menunjukkan suatu tindakan atau kegiatan yang dilakukan, seperti menyapu, mengepel, melap, dan bekerja sama."
             },
-            // Kisi-kisi 11: Hasil pencampuran warna (Merah + Biru & Kuning + Biru)
             {
-                category: "Pencampuran Warna",
-                visualHint: `<div class="flex items-center justify-center gap-2 text-sm font-bold bg-white p-2 rounded-xl border border-sky-200">
-                                <span class="w-6 h-6 rounded-full bg-red-500 inline-block shadow-sm"></span> Merah + 
-                                <span class="w-6 h-6 rounded-full bg-blue-600 inline-block shadow-sm"></span> Biru = ❓
-                             </div>`,
-                question: "Budi mencampur cat warna merah dan biru. Warna apakah yang akan muncul? (Ingat juga: kuning + biru menjadi hijau)",
+                topic: "Kisi-kisi 2 • Kata Sifat dalam Teks",
+                reading: "<strong>Bacalah teks berikut!</strong><br>“Di sekolah, Ruth mendapatkan tugas untuk bekerja sama membersihkan kelas bersama Rani dan Yanto. Yanto piket menyapu halaman, Rani mengepel lantai, dan Ruth melap kaca kelas. Mereka merasa senang karena kelas menjadi bersih dan nyaman.”",
+                question: "Berdasarkan teks bacaan di atas, kata yang termasuk <strong>kata sifat</strong> adalah ....",
                 options: [
-                    "Hijau",
-                    "Ungu",
-                    "Kuning",
-                    "Oranye"
+                    "senang, bersih, dan nyaman",
+                    "menyapu, melap, dan mengepel",
+                    "Ruth, Rani, dan Yanto",
+                    "halaman, lantai, dan kaca"
+                ],
+                correctIndex: 0,
+                explanation: "Kata sifat menerangkan keadaan atau perasaan, seperti senang, bersih, dan nyaman."
+            },
+
+            // Kisi-kisi 3: Perbedaan Makna Sebenarnya (Denotasi) & Kiasan (Konotasi) (Soal 5)
+            {
+                topic: "Kisi-kisi 3 • Perbedaan Makna Kata",
+                reading: "<strong>Perhatikan kedua kalimat berikut!</strong><br>1. Ayah memiliki <u>tangan</u> yang kuat.<br>2. Rina menjadi <u>tangan kanan</u> ketua kelas.",
+                question: "Apa perbedaan makna kata 'tangan' pada kedua kalimat di atas?",
+                options: [
+                    "Kalimat 1 berarti orang kepercayaan, kalimat 2 berarti anggota tubuh",
+                    "Kalimat 1 bermakna sebenarnya (anggota tubuh), kalimat 2 bermakna kiasan (orang kepercayaan)",
+                    "Kedua kalimat sama-sama berarti anggota tubuh manusia",
+                    "Kedua kalimat sama-sama berarti orang yang suka menolong"
                 ],
                 correctIndex: 1,
-                explanation: "Merah dicampur Biru menghasilkan warna Ungu! Sedangkan Kuning dicampur Biru akan menghasilkan warna Hijau."
+                explanation: "Pada kalimat 1, 'tangan' bermakna sebenarnya (denotasi) yaitu anggota tubuh. Pada kalimat 2, 'tangan kanan' adalah ungkapan/kiasan (konotasi) yang artinya orang kepercayaan."
             },
-            // Kisi-kisi 9: Unsur seni rupa paling kecil
+
+            // Kisi-kisi 4: Penggunaan Kata Konotasi dalam Kalimat (Soal 6 & 7)
             {
-                category: "Unsur Seni Rupa",
-                question: "Menurutmu, unsur seni rupa apakah yang ukurannya paling kecil dan menjadi awal mula terbentuknya sebuah garis atau gambar?",
+                topic: "Kisi-kisi 4 • Kata Konotasi dalam Kalimat",
+                reading: null,
+                question: "Kalimat berikut ini yang menggunakan kata konotasi <strong>'buah tangan'</strong> dengan tepat adalah ....",
                 options: [
-                    "Bidang",
-                    "Tekstur",
-                    "Titik",
-                    "Ruang"
+                    "Paman pulang dari Bandung membawa banyak buah tangan untuk kami.",
+                    "Adik sangat rajin mencuci buah tangan sebelum makan siang.",
+                    "Buah tangan di pohon mangga depan rumah sudah mulai matang.",
+                    "Kakak memegang buah tangan dengan sangat erat saat menyeberang."
+                ],
+                correctIndex: 0,
+                explanation: "'Buah tangan' artinya oleh-oleh. Jadi kalimat yang paling tepat adalah paman membawa oleh-oleh (buah tangan) dari Bandung."
+            },
+            {
+                topic: "Kisi-kisi 4 • Kata Konotasi dalam Kalimat",
+                reading: null,
+                question: "Meskipun selalu menjadi juara kelas, Sinta tidak pernah <strong>besar kepala</strong>. Arti ungkapan 'besar kepala' pada kalimat tersebut adalah ....",
+                options: [
+                    "Sakit kepala",
+                    "Sombong",
+                    "Pemarah",
+                    "Penakut"
+                ],
+                correctIndex: 1,
+                explanation: "'Besar kepala' adalah ungkapan yang artinya sombong. Sedangkan 'buah hati' artinya anak kesayangan."
+            },
+
+            // Kisi-kisi 5: Contoh Kalimat Ajakan (Soal 8)
+            {
+                topic: "Kisi-kisi 5 • Kalimat Ajakan",
+                reading: null,
+                question: "Manakah di bawah ini yang merupakan contoh <strong>kalimat ajakan</strong> yang sopan dan tepat?",
+                options: [
+                    "Jangan membuang sampah di selokan itu!",
+                    "Siapa yang bertugas menyiram tanaman hari ini?",
+                    "Ayo, kita kerja bakti membersihkan taman sekolah bersama-sama!",
+                    "Kemarin aku dan Edo pergi membaca buku di perpustakaan."
                 ],
                 correctIndex: 2,
-                explanation: "Titik adalah unsur seni rupa yang paling kecil. Jika banyak titik berjejer rapat, maka akan terbentuk sebuah garis."
+                explanation: "Kalimat ajakan bertujuan mengajak orang lain melakukan sesuatu bersama, biasanya ditandai dengan kata 'ayo', 'mari', atau 'yuk'."
             },
-            // Kisi-kisi 8: Unsur-unsur gambar dekoratif
+
+            // Kisi-kisi 6: Aturan Menyampaikan Pendapat saat Diskusi (Soal 9)
             {
-                category: "Gambar Dekoratif",
-                question: "Gambar dekoratif adalah gambar hiasan yang indah. Berikut ini yang termasuk unsur-unsur gambar dekoratif adalah...",
+                topic: "Kisi-kisi 6 • Aturan Berdiskusi",
+                reading: null,
+                question: "Saat berdiskusi kelompok di kelas, apa aturan yang harus kita lakukan sebelum menyampaikan pendapat?",
                 options: [
-                    "Titik, garis, bidang, bentuk, warna, dan tekstur",
-                    "Suara, musik, tarian, dan panggung",
-                    "Kertas, gunting, lem, dan penggaris",
-                    "Irama, kesatuan, keseimbangan, dan proporsi"
-                ],
-                correctIndex: 0,
-                explanation: "Unsur-unsur gambar dekoratif terdiri dari titik, garis, bidang, bentuk, warna, dan tekstur yang disusun agar terlihat indah."
-            },
-            // Kisi-kisi 10: Prinsip desain menyusun hiasan kecil, sedang, besar berulang-ulang
-            {
-                category: "Prinsip Desain",
-                visualHint: `<div class="flex items-center justify-center gap-3 bg-white p-2 rounded-xl border border-sky-200 text-amber-500">
-                                <span class="text-sm">●</span>
-                                <span class="text-xl">●</span>
-                                <span class="text-3xl">●</span>
-                                <span class="text-sm">●</span>
-                                <span class="text-xl">●</span>
-                                <span class="text-3xl">●</span>
-                             </div>`,
-                question: "Ketika membuat hiasan dengan bentuk berukuran kecil, sedang, dan besar yang disusun secara berulang-ulang, prinsip desain apakah yang kamu terapkan?",
-                options: [
-                    "Penekanan (Emphasis)",
-                    "Irama (Ritme)",
-                    "Tekstur Semu",
-                    "Fungsi Praktis"
+                    "Langsung berteriak agar didengar teman",
+                    "Mengacungkan tangan terlebih dahulu dan berbicara dengan sopan",
+                    "Memotong pembicaraan teman yang sedang berbicara",
+                    "Memaksakan pendapat kita agar harus diterima semua orang"
                 ],
                 correctIndex: 1,
-                explanation: "Irama (ritme) adalah pengulangan unsur-unsur seni rupa (seperti ukuran kecil, sedang, besar) secara teratur sehingga tampak bergerak harmonis."
+                explanation: "Aturan berdiskusi yang baik: (1) Mengacungkan tangan sebelum bicara, (2) Berbicara dengan bahasa yang sopan, dan (3) Menghargai pendapat teman serta tidak memotong pembicaraan."
             },
-            // Kisi-kisi 6: Prinsip desain seni rupa
+
+            // Kisi-kisi 7: Volume Suara dan Posisi Tubuh saat Menyampaikan Pendapat (Soal 10)
             {
-                category: "Prinsip Desain",
-                question: "Agar karya seni rupa tersusun rapi, seimbang, dan enak dipandang, seniman menggunakan prinsip desain seni rupa, yaitu...",
+                topic: "Kisi-kisi 7 • Sikap Menyampaikan Pendapat",
+                reading: null,
+                question: "Bagaimana volume suara dan posisi tubuh yang tepat ketika menyampaikan pendapat di depan kelas?",
                 options: [
-                    "Kesatuan, keseimbangan, irama, proporsi, penekanan, dan keselarasan",
-                    "Merah, kuning, biru, hijau, ungu, dan oranye",
-                    "Panjang, lebar, tinggi, berat, dan luas",
-                    "Kasar, halus, licin, bergelombang, dan lunak"
+                    "Suara berbisik pelan dan menundukkan kepala",
+                    "Suara berteriak keras sambil bertolak pinggang",
+                    "Suara jelas dan lantang secukupnya, serta posisi tubuh tegak menghadap teman",
+                    "Suara pelan sambil membelakangi teman-teman"
+                ],
+                correctIndex: 2,
+                explanation: "Saat menyampaikan pendapat, volume suara harus jelas (tidak terlalu pelan dan tidak berteriak) agar terdengar semua teman, serta posisi tubuh berdiri/duduk tegak dengan sopan."
+            },
+
+            // Kisi-kisi 8: Makna Ungkapan (Jantung hati, Usaha yang bangkrut, Orang kepercayaan) (Soal 11 & 12)
+            {
+                topic: "Kisi-kisi 8 • Makna Kata / Ungkapan",
+                reading: null,
+                question: "Toko kelontong Pak Toni terpaksa tutup karena mengalami kerugian besar. Ungkapan yang tepat untuk menggambarkan <strong>usaha yang bangkrut</strong> adalah ....",
+                options: [
+                    "Gulung tikar",
+                    "Naik daun",
+                    "Banting tulang",
+                    "Ringan tangan"
                 ],
                 correctIndex: 0,
-                explanation: "Prinsip desain seni rupa meliputi Kesatuan, Keseimbangan, Irama, Proporsi, Penekanan, dan Keselarasan."
+                explanation: "'Gulung tikar' adalah ungkapan yang bermakna usaha yang bangkrut atau tutup karena merugi."
             },
-            // Kisi-kisi 5: Tekstur dalam karya seni rupa (Tekstur Nyata)
             {
-                category: "Tekstur Karya Seni",
-                question: "Tekstur dalam karya seni rupa ada 2 jenis, yaitu tekstur nyata dan tekstur semu. Yang dimaksud dengan tekstur nyata adalah...",
+                topic: "Kisi-kisi 8 • Makna Kata / Ungkapan",
+                reading: null,
+                question: "Ungkapan <strong>'jantung hati'</strong> memiliki makna yang sama dengan 'buah hati', yaitu ....",
                 options: [
-                    "Permukaan benda yang terlihat kasar di gambar, tetapi saat diraba terasa licin",
-                    "Permukaan benda asli yang saat diraba terasa sama dengan yang dilihat (misalnya batu kasar atau kaca halus)",
-                    "Warna yang sangat cerah pada sebuah lukisan pemandangan",
-                    "Bentuk benda yang hanya memiliki panjang dan lebar"
+                    "Orang kepercayaan",
+                    "Orang yang sangat disayangi",
+                    "Anak yang rajin bekerja",
+                    "Teman bermain di sekolah"
                 ],
                 correctIndex: 1,
-                explanation: "Tekstur nyata adalah nilai raba permukaan benda yang sebenarnya. Jika terlihat kasar seperti kulit kayu atau batu, saat diraba memang terasa kasar."
+                explanation: "'Jantung hati' berarti orang yang sangat disayangi atau kekasih hati. Sedangkan 'orang kepercayaan' ungkapannya adalah 'tangan kanan'."
             },
-            // Kisi-kisi 5: Tekstur dalam karya seni rupa (Tekstur Semu)
+
+            // Kisi-kisi 9: Antonim (Elok, Panjang, Besar) dan Kalimatnya (Soal 13 & 14)
             {
-                category: "Tekstur Karya Seni",
-                question: "Siti melihat lukisan batu karang yang tampak sangat kasar. Namun saat disentuh, permukaan kertas lukisan itu terasa halus. Hal ini disebut...",
+                topic: "Kisi-kisi 9 • Antonim (Lawan Kata)",
+                reading: null,
+                question: "Pemandangan di pegunungan itu sangat <strong>elok</strong>. Antonim (lawan kata) dari kata 'elok' adalah ....",
                 options: [
-                    "Tekstur Nyata",
-                    "Tekstur Semu",
-                    "Warna Tersier",
-                    "Karya Tiga Dimensi"
+                    "Indah",
+                    "Cantik",
+                    "Buruk / jelek",
+                    "Bersih"
                 ],
-                correctIndex: 1,
-                explanation: "Tekstur semu adalah tekstur yang kesan penglihatannya berbeda dengan rabaannya. Terlihat kasar pada gambar, padahal aslinya halus saat diraba."
+                correctIndex: 2,
+                explanation: "'Elok' artinya bagus atau indah. Jadi antonim (lawan kata) dari elok adalah buruk atau jelek."
             },
-            // Kisi-kisi 4: Pengertian & contoh seni rupa 2 dimensi
             {
-                category: "Seni Rupa 2 Dimensi",
-                question: "Karya seni rupa yang hanya memiliki ukuran panjang dan lebar serta hanya bisa dinikmati dari satu arah (depan) adalah seni rupa...",
+                topic: "Kisi-kisi 9 • Antonim dalam Kalimat",
+                reading: null,
+                question: "Penggaris milik Beni <strong>panjang</strong>, sedangkan penggaris milik Edo <strong>pendek</strong>. Pasangan antonim lain yang tepat adalah ....",
                 options: [
-                    "Dua dimensi, contohnya lukisan, foto, dan poster",
-                    "Tiga dimensi, contohnya patung, guci, dan vas bunga",
-                    "Dua dimensi, contohnya kursi, meja, dan kendi",
-                    "Tiga dimensi, contohnya gambar dekoratif dan batik"
+                    "Besar >< Kecil",
+                    "Besar >< Luas",
+                    "Panjang >< Tinggi",
+                    "Elok >< Indah"
                 ],
                 correctIndex: 0,
-                explanation: "Seni rupa 2 dimensi hanya mempunyai panjang dan lebar (berbentuk datar) serta dilihat dari satu arah. Contohnya: lukisan, foto, poster, dan gambar dekoratif."
+                explanation: "Antonim adalah lawan kata: elok >< buruk/jelek, panjang >< pendek, dan besar >< kecil."
             },
-            // Kisi-kisi 4: Pengertian & contoh seni rupa 3 dimensi
+
+            // Kisi-kisi 10: Contoh Kata Kerja, Kata Benda, dan Kata Sifat (Soal 15)
             {
-                category: "Seni Rupa 3 Dimensi",
-                question: "Karya seni rupa yang memiliki ukuran panjang, lebar, dan tinggi (memiliki ruang/volume) sehingga dapat dilihat dari segala arah adalah...",
+                topic: "Kisi-kisi 10 • Jenis-Jenis Kata",
+                reading: null,
+                question: "Manakah kelompok kata berikut ini yang semuanya termasuk <strong>kata benda</strong>?",
                 options: [
-                    "Seni rupa 2 dimensi, contohnya lukisan dinding",
-                    "Seni rupa 3 dimensi, contohnya patung, vas bunga, dan guci",
-                    "Seni rupa 2 dimensi, contohnya gambar ilustrasi",
-                    "Seni rupa 1 dimensi, contohnya garis lurus"
+                    "Menulis, membaca, berlari",
+                    "Rajin, ramah, pintar",
+                    "Meja, buku, pensil",
+                    "Tidur, makan, minum"
                 ],
-                correctIndex: 1,
-                explanation: "Seni rupa 3 dimensi punya panjang, lebar, dan tinggi (bervolume) sehingga bisa dilihat dari depan, samping, maupun belakang. Contohnya: patung, vas bunga, guci, dan kursi."
-            },
-            // Kisi-kisi 7: Ciri-ciri karya seni rupa 2 dimensi & 3 dimensi
-            {
-                category: "Ciri Karya Seni",
-                question: "Manakah pernyataan berikut yang paling tepat membedakan ciri-ciri karya seni rupa 2 dimensi dan 3 dimensi?",
-                options: [
-                    "2 dimensi berbentuk datar dan dilihat dari depan, sedangkan 3 dimensi bervolume dan bisa dilihat dari berbagai arah",
-                    "2 dimensi bisa dipegang keliling, sedangkan 3 dimensi hanya menempel di dinding",
-                    "2 dimensi memiliki ruang dan tinggi, sedangkan 3 dimensi tidak memiliki tinggi",
-                    "2 dimensi terbuat dari tanah liat, sedangkan 3 dimensi selalu terbuat dari kertas"
-                ],
-                correctIndex: 0,
-                explanation: "Ciri utama karya 2 dimensi adalah bidangnya datar (hanya panjang & lebar) dan dilihat dari depan. Sedangkan karya 3 dimensi bervolume (panjang, lebar, tinggi) dan bisa dinikmati dari segala arah."
-            },
-            // Kisi-kisi 2: 5 prinsip estetika karya seni rupa tiga dimensi
-            {
-                category: "Prinsip Estetika 3D",
-                question: "Agar tampak indah, karya seni rupa tiga dimensi perlu memperhatikan 5 prinsip estetika, yaitu...",
-                options: [
-                    "Kesatuan, keselarasan, penekanan, irama, dan proporsi (keseimbangan)",
-                    "Merah, kuning, biru, hijau, dan ungu",
-                    "Menggunting, menempel, melipat, mewarnai, dan menggambar",
-                    "Titik, garis, sudut, sisi, dan bidang datar"
-                ],
-                correctIndex: 0,
-                explanation: "5 prinsip estetika pada karya seni rupa 3 dimensi adalah: Kesatuan (unity), Keselarasan (harmony), Penekanan (emphasis), Irama (rhythm), dan Proporsi/Keseimbangan."
-            },
-            // Kisi-kisi 3: 2 fungsi karya seni rupa tiga dimensi (Estetika & Praktis)
-            {
-                category: "Fungsi Seni Rupa 3D",
-                question: "Karya seni rupa 3 dimensi memiliki 2 fungsi, yaitu fungsi estetika dan fungsi praktis. Contoh karya yang memiliki fungsi praktis (kegunaan sehari-hari) adalah...",
-                options: [
-                    "Patung pajangan dan hiasan dinding",
-                    "Kursi kayu, meja, piring, dan kendi air",
-                    "Lukisan pemandangan dan poster lomba",
-                    "Pigura foto dan topeng hiasan"
-                ],
-                correctIndex: 1,
-                explanation: "Fungsi praktis artinya karya seni dibuat untuk dipakai dalam kehidupan sehari-hari (seperti kursi, meja, piring, kendi). Sedangkan fungsi estetika hanya untuk keindahan/pajangan (seperti patung hias)."
+                correctIndex: 2,
+                explanation: "'Meja, buku, pensil' adalah kata benda. 'Menulis, membaca, berlari' adalah kata kerja, sedangkan 'rajin, ramah, pintar' adalah kata sifat."
             }
         ];
 
-        // ==========================================
-        // VARIABEL STATE APLIKASI
-        // ==========================================
-        let currentQuestionIndex = 0;
-        let score = 0;
-        let studentName = "Sobat Seni";
-        let userAnswers = []; // Menyimpan riwayat jawaban siswa untuk rangkuman akhir
-        let isSoundEnabled = true;
-        let hasAnsweredCurrent = false;
+        // Variabel Status Kuis
+        let studentName = "";
+        let currentIndex = 0;
+        let correctCount = 0;
+        let userAnswers = []; // Menyimpan riwayat jawaban siswa untuk ulasan
+        let isAnswered = false;
+        let soundEnabled = true;
 
-        // ==========================================
-        // SISTEM EFEK SUARA (WEB AUDIO API - TANPA FILE EKSTERNAL)
-        // ==========================================
-        const AudioContext = window.AudioContext || window.webkitAudioContext;
-        let audioCtx = null;
+        // Referensi Elemen DOM
+        const startScreen = document.getElementById("startScreen");
+        const quizScreen = document.getElementById("quizScreen");
+        const resultScreen = document.getElementById("resultScreen");
+        const studentNameInput = document.getElementById("studentNameInput");
+        const nameErrorMsg = document.getElementById("nameErrorMsg");
 
-        function initAudio() {
-            if (!audioCtx) {
-                audioCtx = new AudioContext();
-            }
-            if (audioCtx.state === 'suspended') {
-                audioCtx.resume();
-            }
-        }
-
+        // Fungsi Efek Suara Menggunakan Tone.js (Tanpa URL Eksternal)
         function playSound(type) {
-            if (!isSoundEnabled) return;
+            if (!soundEnabled) return;
             try {
-                initAudio();
-                const now = audioCtx.currentTime;
-
-                if (type === 'click') {
-                    // Suara klik lembut
-                    const osc = audioCtx.createOscillator();
-                    const gain = audioCtx.createGain();
-                    osc.type = 'sine';
-                    osc.frequency.setValueAtTime(520, now);
-                    osc.frequency.exponentialRampToValueAtTime(680, now + 0.08);
-                    gain.gain.setValueAtTime(0.15, now);
-                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
-                    osc.connect(gain);
-                    gain.connect(audioCtx.destination);
-                    osc.start(now);
-                    osc.stop(now + 0.08);
-                } 
-                else if (type === 'correct') {
-                    // Melodi ceria naik (C5 - E5 - G5)
-                    const notes = [523.25, 659.25, 783.99];
-                    notes.forEach((freq, i) => {
-                        const osc = audioCtx.createOscillator();
-                        const gain = audioCtx.createGain();
-                        osc.type = 'triangle';
-                        osc.frequency.setValueAtTime(freq, now + i * 0.09);
-                        gain.gain.setValueAtTime(0.2, now + i * 0.09);
-                        gain.gain.exponentialRampToValueAtTime(0.01, now + i * 0.09 + 0.22);
-                        osc.connect(gain);
-                        gain.connect(audioCtx.destination);
-                        osc.start(now + i * 0.09);
-                        osc.stop(now + i * 0.09 + 0.22);
-                    });
-                } 
-                else if (type === 'wrong') {
-                    // Nada lembut turun (tidak mengejutkan anak)
-                    const notes = [330, 277.18];
-                    notes.forEach((freq, i) => {
-                        const osc = audioCtx.createOscillator();
-                        const gain = audioCtx.createGain();
-                        osc.type = 'sine';
-                        osc.frequency.setValueAtTime(freq, now + i * 0.14);
-                        gain.gain.setValueAtTime(0.18, now + i * 0.14);
-                        gain.gain.exponentialRampToValueAtTime(0.01, now + i * 0.14 + 0.25);
-                        osc.connect(gain);
-                        gain.connect(audioCtx.destination);
-                        osc.start(now + i * 0.14);
-                        osc.stop(now + i * 0.14 + 0.25);
-                    });
+                if (Tone.context.state !== 'running') {
+                    Tone.start();
                 }
-                else if (type === 'finish') {
-                    // Fanfare selesai kuis
-                    const notes = [523.25, 659.25, 783.99, 1046.50];
-                    notes.forEach((freq, i) => {
-                        const osc = audioCtx.createOscillator();
-                        const gain = audioCtx.createGain();
-                        osc.type = 'triangle';
-                        osc.frequency.setValueAtTime(freq, now + i * 0.11);
-                        gain.gain.setValueAtTime(0.22, now + i * 0.11);
-                        gain.gain.exponentialRampToValueAtTime(0.01, now + i * 0.11 + 0.35);
-                        osc.connect(gain);
-                        gain.connect(audioCtx.destination);
-                        osc.start(now + i * 0.11);
-                        osc.stop(now + i * 0.11 + 0.35);
-                    });
+                const synth = new Tone.Synth({
+                    oscillator: { type: "triangle" },
+                    envelope: { attack: 0.01, decay: 0.15, sustain: 0.1, release: 0.3 }
+                }).toDestination();
+
+                const now = Tone.now();
+                if (type === "correct") {
+                    // Nada ceria naik (C5 - E5 - G5)
+                    synth.triggerAttackRelease("C5", "16n", now);
+                    synth.triggerAttackRelease("E5", "16n", now + 0.1);
+                    synth.triggerAttackRelease("G5", "8n", now + 0.2);
+                } else if (type === "wrong") {
+                    // Nada lembut turun (E4 - C4)
+                    synth.triggerAttackRelease("E4", "8n", now);
+                    synth.triggerAttackRelease("C4", "4n", now + 0.15);
+                } else if (type === "finish") {
+                    // Fanfare kemenangan sederhana
+                    synth.triggerAttackRelease("C5", "16n", now);
+                    synth.triggerAttackRelease("E5", "16n", now + 0.1);
+                    synth.triggerAttackRelease("G5", "16n", now + 0.2);
+                    synth.triggerAttackRelease("C6", "4n", now + 0.3);
                 }
             } catch (e) {
-                console.warn("Audio tidak didukung:", e);
+                // Abaikan jika browser membatasi audio otomatis
             }
         }
 
+        // Toggle Suara Aktif / Nonaktif
         function toggleSound() {
-            isSoundEnabled = !isSoundEnabled;
-            const icon = document.getElementById('soundIcon');
-            const text = document.getElementById('soundText');
-            if (isSoundEnabled) {
-                icon.textContent = '🔊';
-                text.textContent = 'Suara Aktif';
-                playSound('click');
+            soundEnabled = !soundEnabled;
+            const icon = document.getElementById("soundIcon");
+            const text = document.getElementById("soundText");
+            if (soundEnabled) {
+                icon.textContent = "🔊";
+                text.textContent = "Suara Aktif";
             } else {
-                icon.textContent = '🔇';
-                text.textContent = 'Suara Mati';
+                icon.textContent = "🔇";
+                text.textContent = "Suara Mati";
             }
         }
 
-        // ==========================================
-        // ALUR PERMAINAN KUIS
-        // ==========================================
+        // Mulai Kuis dari Halaman Awal
         function startQuiz() {
-            playSound('click');
-            const inputName = document.getElementById('studentNameInput').value.trim();
-            studentName = inputName !== "" ? inputName : "Sobat Seni";
+            const rawName = studentNameInput.value.trim();
+            if (!rawName) {
+                nameErrorMsg.classList.remove("hidden");
+                studentNameInput.classList.add("border-rose-400", "animate-shake");
+                setTimeout(() => {
+                    studentNameInput.classList.remove("animate-shake");
+                }, 400);
+                studentNameInput.focus();
+                return;
+            }
 
-            currentQuestionIndex = 0;
-            score = 0;
+            // Reset status kuis
+            nameErrorMsg.classList.add("hidden");
+            studentNameInput.classList.remove("border-rose-400");
+            studentName = rawName;
+            currentIndex = 0;
+            correctCount = 0;
             userAnswers = [];
 
-            document.getElementById('startScreen').classList.add('hidden');
-            document.getElementById('resultScreen').classList.add('hidden');
-            document.getElementById('quizScreen').classList.remove('hidden');
+            // Perbarui tampilan header kuis
+            document.getElementById("displayStudentName").textContent = studentName;
+            document.getElementById("totalQuestionsNum").textContent = quizQuestions.length;
+            document.getElementById("liveScore").textContent = "0";
 
-            document.getElementById('totalQuestionsNum').textContent = quizData.length;
+            // Pindah layar
+            startScreen.classList.add("hidden");
+            resultScreen.classList.add("hidden");
+            quizScreen.classList.remove("hidden");
+
             renderQuestion();
         }
 
+        // Izinkan menekan Enter pada input nama
+        studentNameInput.addEventListener("keypress", function (event) {
+            if (event.key === "Enter") {
+                event.preventDefault();
+                startQuiz();
+            }
+        });
+
+        // Menampilkan Soal ke Layar
         function renderQuestion() {
-            hasAnsweredCurrent = false;
-            const currentQ = quizData[currentQuestionIndex];
+            isAnswered = false;
+            const q = quizQuestions[currentIndex];
 
-            // Update indikator progres & skor
-            document.getElementById('currentQuestionNum').textContent = currentQuestionIndex + 1;
-            document.getElementById('liveScore').textContent = score;
-            document.getElementById('categoryBadge').textContent = currentQ.category;
+            // Update nomor soal & progress bar
+            document.getElementById("currentQuestionNum").textContent = currentIndex + 1;
+            const progressPercent = ((currentIndex + 1) / quizQuestions.length) * 100;
+            document.getElementById("progressBar").style.width = `${progressPercent}%`;
 
-            const progressPercent = ((currentQuestionIndex + 1) / quizData.length) * 100;
-            document.getElementById('progressBar').style.width = `${progressPercent}%`;
+            // Topik & Teks Soal
+            document.getElementById("questionTopic").textContent = q.topic;
+            document.getElementById("questionText").innerHTML = q.question;
 
-            // Animasi ulang kartu soal
-            const qCard = document.getElementById('questionCard');
-            qCard.classList.remove('animate-pop');
-            void qCard.offsetWidth; // trigger reflow
-            qCard.classList.add('animate-pop');
-
-            // Tampilkan petunjuk visual jika ada (misal lingkaran warna)
-            const visualHintEl = document.getElementById('visualHintContainer');
-            if (currentQ.visualHint) {
-                visualHintEl.innerHTML = currentQ.visualHint;
-                visualHintEl.classList.remove('hidden');
+            // Kotak Bacaan (jika ada)
+            const readingBox = document.getElementById("readingBox");
+            if (q.reading) {
+                readingBox.innerHTML = q.reading;
+                readingBox.classList.remove("hidden");
             } else {
-                visualHintEl.innerHTML = '';
-                visualHintEl.classList.add('hidden');
+                readingBox.classList.add("hidden");
             }
 
-            document.getElementById('questionText').textContent = currentQ.question;
+            // Sembunyikan feedback & tombol lanjut
+            const feedbackBox = document.getElementById("feedbackBox");
+            feedbackBox.classList.add("hidden");
+            const nextBtn = document.getElementById("nextQuestionBtn");
+            nextBtn.classList.add("hidden");
+            nextBtn.classList.remove("flex");
 
-            // Sembunyikan feedback dan tombol lanjut
-            const feedbackBox = document.getElementById('feedbackBox');
-            feedbackBox.classList.add('hidden');
-            document.getElementById('nextBtnContainer').classList.add('hidden');
+            // Ubah teks tombol pada soal terakhir
+            const nextBtnText = document.getElementById("nextBtnText");
+            nextBtnText.textContent = (currentIndex === quizQuestions.length - 1) ? "Lihat Hasil Akhir" : "Soal Berikutnya";
 
-            // Render tombol opsi A, B, C, D
-            const optionsContainer = document.getElementById('optionsContainer');
-            optionsContainer.innerHTML = '';
+            // Render Pilihan A, B, C, D
+            const optionsContainer = document.getElementById("optionsContainer");
+            optionsContainer.innerHTML = "";
+            const letters = ["A", "B", "C", "D"];
 
-            const letters = ['A', 'B', 'C', 'D'];
-            const badgeColors = [
-                'bg-rose-100 text-rose-700 border-rose-300',
-                'bg-amber-100 text-amber-700 border-amber-300',
-                'bg-sky-100 text-sky-700 border-sky-300',
-                'bg-purple-100 text-purple-700 border-purple-300'
-            ];
-
-            currentQ.options.forEach((optionText, idx) => {
-                const btn = document.createElement('button');
-                btn.type = 'button';
+            q.options.forEach((optText, idx) => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "option-btn w-full text-left p-3.5 sm:p-4 rounded-2xl border-2 border-slate-200 bg-white hover:bg-sky-50 hover:border-sky-400 flex items-center gap-3.5 shadow-sm cursor-pointer";
                 btn.onclick = () => selectAnswer(idx);
-                btn.id = `optionBtn_${idx}`;
-                btn.className = `btn-3d w-full text-left p-3.5 sm:p-4 rounded-2xl border-2 border-slate-200 bg-white hover:bg-amber-50 hover:border-amber-300 transition-all flex items-center gap-3.5 cursor-pointer group`;
 
                 btn.innerHTML = `
-                    <span class="w-10 h-10 shrink-0 rounded-xl border-2 ${badgeColors[idx]} font-display font-bold text-lg flex items-center justify-center group-hover:scale-105 transition-transform">
+                    <span class="option-badge w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-sky-100 text-sky-800 font-fredoka font-bold text-base sm:text-lg flex items-center justify-center shrink-0 transition">
                         ${letters[idx]}
                     </span>
-                    <span class="font-semibold text-slate-700 text-base sm:text-lg leading-snug flex-1">
-                        ${optionText}
-                    </span>
-                    <span id="statusIcon_${idx}" class="text-xl hidden"></span>
+                    <span class="font-bold text-slate-700 text-sm sm:text-base leading-snug">${optText}</span>
                 `;
                 optionsContainer.appendChild(btn);
             });
         }
 
-        function selectAnswer(selectedIndex) {
-            if (hasAnsweredCurrent) return;
-            hasAnsweredCurrent = true;
+        // Menangani Pilihan Jawaban Siswa
+        function selectAnswer(selectedIdx) {
+            if (isAnswered) return; // Cegah klik ganda
+            isAnswered = true;
 
-            const currentQ = quizData[currentQuestionIndex];
-            const isCorrect = selectedIndex === currentQ.correctIndex;
+            const q = quizQuestions[currentIndex];
+            const isCorrect = (selectedIdx === q.correctIndex);
+            const optionButtons = document.querySelectorAll("#optionsContainer button");
 
-            // Simpan riwayat jawaban
+            // Simpan ke riwayat jawaban
             userAnswers.push({
-                question: currentQ.question,
-                options: currentQ.options,
-                selectedIndex: selectedIndex,
-                correctIndex: currentQ.correctIndex,
+                question: q.question,
+                options: q.options,
+                selectedIdx: selectedIdx,
+                correctIndex: q.correctIndex,
                 isCorrect: isCorrect,
-                explanation: currentQ.explanation
+                explanation: q.explanation
             });
 
-            // Nonaktifkan semua tombol dan beri warna status
-            currentQ.options.forEach((_, idx) => {
-                const btn = document.getElementById(`optionBtn_${idx}`);
-                const statusIcon = document.getElementById(`statusIcon_${idx}`);
-                btn.disabled = true;
-                btn.classList.remove('hover:bg-amber-50', 'hover:border-amber-300', 'cursor-pointer');
-                btn.classList.add('cursor-default');
+            // Perbarui skor sementara (skala 100 dibulatkan)
+            if (isCorrect) {
+                correctCount++;
+                playSound("correct");
+            } else {
+                playSound("wrong");
+            }
+            const currentScore = Math.round((correctCount / quizQuestions.length) * 100);
+            document.getElementById("liveScore").textContent = currentScore;
 
-                if (idx === currentQ.correctIndex) {
-                    // Tandai jawaban benar dengan warna hijau cerah
-                    btn.classList.remove('border-slate-200', 'bg-white');
-                    btn.classList.add('border-emerald-500', 'bg-emerald-50', 'ring-2', 'ring-emerald-200');
-                    statusIcon.textContent = '✅';
-                    statusIcon.classList.remove('hidden');
-                } else if (idx === selectedIndex && !isCorrect) {
-                    // Tandai pilihan salah dengan warna merah muda + animasi getar
-                    btn.classList.remove('border-slate-200', 'bg-white');
-                    btn.classList.add('border-rose-400', 'bg-rose-50', 'animate-shake');
-                    statusIcon.textContent = '❌';
-                    statusIcon.classList.remove('hidden');
+            // Warnai semua tombol pilihan
+            optionButtons.forEach((btn, idx) => {
+                btn.disabled = true;
+                btn.classList.remove("hover:bg-sky-50", "hover:border-sky-400", "cursor-pointer");
+                const badge = btn.querySelector(".option-badge");
+
+                if (idx === q.correctIndex) {
+                    // Jawaban yang benar selalu disorot hijau
+                    btn.classList.remove("border-slate-200", "bg-white");
+                    btn.classList.add("border-emerald-500", "bg-emerald-50");
+                    badge.classList.remove("bg-sky-100", "text-sky-800");
+                    badge.classList.add("bg-emerald-500", "text-white");
+                } else if (idx === selectedIdx && !isCorrect) {
+                    // Jawaban siswa yang salah disorot merah
+                    btn.classList.remove("border-slate-200", "bg-white");
+                    btn.classList.add("border-rose-500", "bg-rose-50", "animate-shake");
+                    badge.classList.remove("bg-sky-100", "text-sky-800");
+                    badge.classList.add("bg-rose-500", "text-white");
                 } else {
-                    btn.classList.add('opacity-60');
+                    btn.classList.add("opacity-60");
                 }
             });
 
-            // Tampilkan Kotak Umpan Balik Edukatif
-            const feedbackBox = document.getElementById('feedbackBox');
-            const feedbackIcon = document.getElementById('feedbackIcon');
-            const feedbackTitle = document.getElementById('feedbackTitle');
-            const feedbackExplanation = document.getElementById('feedbackExplanation');
+            // Tampilkan Kotak Umpan Balik (Feedback)
+            const feedbackBox = document.getElementById("feedbackBox");
+            const feedbackIcon = document.getElementById("feedbackIcon");
+            const feedbackTitle = document.getElementById("feedbackTitle");
+            const feedbackExplanation = document.getElementById("feedbackExplanation");
 
-            feedbackBox.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-300', 'text-emerald-900', 'bg-rose-50', 'border-rose-300', 'text-rose-900');
+            feedbackBox.classList.remove("hidden", "bg-emerald-50", "border-emerald-300", "text-emerald-900", "bg-rose-50", "border-rose-300", "text-rose-900");
 
             if (isCorrect) {
-                score++;
-                document.getElementById('liveScore').textContent = score;
-                playSound('correct');
-
-                const praises = ["Hebat Sekali!", "Pintar Banget!", "Tepat Sekali!", "Luar Biasa!", "Keren!"];
-                const randomPraise = praises[Math.floor(Math.random() * praises.length)];
-
-                feedbackBox.classList.add('bg-emerald-50', 'border-emerald-300', 'text-emerald-900');
-                feedbackIcon.textContent = '🎉';
-                feedbackTitle.textContent = `${randomPraise} Jawabanmu Benar!`;
+                feedbackBox.classList.add("bg-emerald-50", "border-emerald-300", "text-emerald-900");
+                feedbackIcon.textContent = "🎉";
+                feedbackTitle.textContent = "Hebat! Jawabanmu Benar!";
             } else {
-                playSound('wrong');
-                feedbackBox.classList.add('bg-rose-50', 'border-rose-300', 'text-rose-900');
-                feedbackIcon.textContent = '💡';
-                feedbackTitle.textContent = 'Ups, Kurang Tepat! Yuk Belajar Bersama:';
+                const letters = ["A", "B", "C", "D"];
+                feedbackBox.classList.add("bg-rose-50", "border-rose-300", "text-rose-900");
+                feedbackIcon.textContent = "💡";
+                feedbackTitle.textContent = `Kurang Tepat! Jawaban benar adalah ${letters[q.correctIndex]}.`;
             }
+            feedbackExplanation.textContent = q.explanation;
 
-            feedbackExplanation.textContent = currentQ.explanation;
-
-            // Tampilkan tombol Lanjut / Lihat Hasil
-            const nextBtnContainer = document.getElementById('nextBtnContainer');
-            const nextBtnText = document.getElementById('nextBtnText');
-            if (currentQuestionIndex === quizData.length - 1) {
-                nextBtnText.textContent = 'Lihat Hasil Akhir';
-            } else {
-                nextBtnText.textContent = 'Soal Berikutnya';
-            }
-            nextBtnContainer.classList.remove('hidden');
+            // Munculkan tombol soal berikutnya
+            const nextBtn = document.getElementById("nextQuestionBtn");
+            nextBtn.classList.remove("hidden");
+            nextBtn.classList.add("flex");
         }
 
+        // Lanjut ke Soal Berikutnya atau Halaman Hasil
         function nextQuestion() {
-            playSound('click');
-            if (currentQuestionIndex < quizData.length - 1) {
-                currentQuestionIndex++;
+            currentIndex++;
+            if (currentIndex < quizQuestions.length) {
                 renderQuestion();
             } else {
                 showResults();
             }
         }
 
+        // Tampilkan Halaman Hasil Akhir
         function showResults() {
-            playSound('finish');
-            document.getElementById('quizScreen').classList.add('hidden');
-            document.getElementById('resultScreen').classList.remove('hidden');
+            playSound("finish");
+            quizScreen.classList.add("hidden");
+            resultScreen.classList.remove("hidden");
 
-            const total = quizData.length;
-            const finalScore = Math.round((score / total) * 100);
-            const wrongCount = total - score;
+            const total = quizQuestions.length;
+            const wrongCount = total - correctCount;
+            const finalScore = Math.round((correctCount / total) * 100);
 
-            document.getElementById('resultStudentName').textContent = studentName;
-            document.getElementById('finalScoreDisplay').textContent = finalScore;
-            document.getElementById('finalCorrectCount').textContent = `${score} Soal`;
-            document.getElementById('finalWrongCount').textContent = `${wrongCount} Soal`;
+            document.getElementById("resultStudentName").textContent = studentName;
+            document.getElementById("finalScoreDisplay").textContent = finalScore;
+            document.getElementById("correctCountDisplay").textContent = `${correctCount} Soal`;
+            document.getElementById("wrongCountDisplay").textContent = `${wrongCount} Soal`;
 
-            // Pesan apresiasi sesuai skor
-            const trophyEmoji = document.getElementById('trophyEmoji');
-            const resultMessage = document.getElementById('resultMessage');
+            // Pesan motivasi dan ikon piala sesuai rentang nilai
+            const badge = document.getElementById("resultBadge");
+            const motivationBox = document.getElementById("motivationBox");
 
-            if (finalScore >= 90) {
-                trophyEmoji.textContent = '🏆';
-                resultMessage.textContent = 'Wah, kamu adalah Juara Seni Rupa! Pengetahuanmu sangat hebat dan mengagumkan!';
-            } else if (finalScore >= 75) {
-                trophyEmoji.textContent = '🌟';
-                resultMessage.textContent = 'Bagus sekali! Kamu sudah memahami materi Seni Rupa dengan sangat baik!';
-            } else if (finalScore >= 60) {
-                trophyEmoji.textContent = '🎨';
-                resultMessage.textContent = 'Cukup baik! Ayo baca pembahasan di bawah ini supaya nilaimu makin sempurna!';
+            if (finalScore >= 85) {
+                badge.textContent = "🏆";
+                motivationBox.textContent = `Luar biasa, ${studentName}! Nilai kamu sangat memuaskan. Pertahankan semangat belajarmu ya!`;
+            } else if (finalScore >= 70) {
+                badge.textContent = "🌟";
+                motivationBox.textContent = `Bagus sekali, ${studentName}! Kamu sudah memahami sebagian besar materi dengan baik. Terus berlatih!`;
             } else {
-                trophyEmoji.textContent = '💪';
-                resultMessage.textContent = 'Tetap semangat belajar ya! Yuk baca pembahasan di bawah lalu coba main lagi!';
+                badge.textContent = "💪";
+                motivationBox.textContent = `Tetap semangat, ${studentName}! Yuk baca ulasan jawaban di bawah dan coba ulangi kuisnya agar nilaimu makin tinggi!`;
             }
 
+            // Siapkan daftar ulasan jawaban
             renderReviewList();
+            document.getElementById("reviewContainer").classList.add("hidden");
+            document.getElementById("toggleReviewBtn").textContent = "📋 Lihat Ulasan Jawaban";
         }
 
+        // Render Daftar Ulasan Semua Jawaban di Akhir
         function renderReviewList() {
-            const reviewList = document.getElementById('reviewList');
-            reviewList.innerHTML = '';
-            const letters = ['A', 'B', 'C', 'D'];
+            const reviewList = document.getElementById("reviewList");
+            reviewList.innerHTML = "";
+            const letters = ["A", "B", "C", "D"];
 
             userAnswers.forEach((item, index) => {
-                const card = document.createElement('div');
-                card.className = `p-4 rounded-2xl border-2 ${item.isCorrect ? 'bg-emerald-50/60 border-emerald-200' : 'bg-rose-50/60 border-rose-200'}`;
-
-                const userChoiceText = `${letters[item.selectedIndex]}. ${item.options[item.selectedIndex]}`;
-                const correctChoiceText = `${letters[item.correctIndex]}. ${item.options[item.correctIndex]}`;
+                const card = document.createElement("div");
+                card.className = `p-3.5 rounded-2xl border-2 text-sm ${item.isCorrect ? "bg-emerald-50/70 border-emerald-200" : "bg-rose-50/70 border-rose-200"}`;
 
                 card.innerHTML = `
-                    <div class="flex items-start justify-between gap-2 mb-1.5">
-                        <span class="font-display font-bold text-sm px-2.5 py-0.5 rounded-lg ${item.isCorrect ? 'bg-emerald-200 text-emerald-900' : 'bg-rose-200 text-rose-900'}">
-                            Soal #${index + 1} • ${item.isCorrect ? 'Benar ✅' : 'Salah ❌'}
+                    <div class="flex items-center justify-between font-extrabold mb-1">
+                        <span class="text-slate-700">Soal ${index + 1}</span>
+                        <span class="${item.isCorrect ? "text-emerald-700" : "text-rose-700"}">
+                            ${item.isCorrect ? "✅ Benar" : "❌ Salah"}
                         </span>
                     </div>
-                    <p class="font-bold text-slate-800 text-sm sm:text-base mb-2">${item.question}</p>
-                    <div class="text-xs sm:text-sm space-y-1 mb-2">
-                        <p class="${item.isCorrect ? 'text-emerald-700 font-bold' : 'text-rose-700 font-semibold'}">
-                            Jawabanmu: ${userChoiceText}
+                    <p class="font-bold text-slate-800 mb-2">${item.question}</p>
+                    <div class="text-xs space-y-1">
+                        <p class="text-slate-700">
+                            <strong>Jawabanmu:</strong> ${letters[item.selectedIdx]}. ${item.options[item.selectedIdx]}
                         </p>
-                        ${!item.isCorrect ? `<p class="text-emerald-700 font-bold">Kunci Jawaban: ${correctChoiceText}</p>` : ''}
+                        ${!item.isCorrect ? `
+                        <p class="text-emerald-800 font-bold">
+                            <strong>Jawaban Benar:</strong> ${letters[item.correctIndex]}. ${item.options[item.correctIndex]}
+                        </p>` : ""}
+                        <p class="text-slate-600 italic pt-1">💡 ${item.explanation}</p>
                     </div>
-                    <p class="text-xs sm:text-sm text-slate-600 bg-white/80 p-2.5 rounded-xl border border-slate-200">
-                        <strong>💡 Penjelasan:</strong> ${item.explanation}
-                    </p>
                 `;
                 reviewList.appendChild(card);
             });
         }
 
+        // Buka / Tutup Rincian Ulasan
         function toggleReview() {
-            playSound('click');
-            const reviewSection = document.getElementById('reviewSection');
-            const toggleText = document.getElementById('reviewToggleText');
-            if (reviewSection.classList.contains('hidden')) {
-                reviewSection.classList.remove('hidden');
-                toggleText.textContent = 'Sembunyikan Pembahasan';
+            const reviewContainer = document.getElementById("reviewContainer");
+            const btn = document.getElementById("toggleReviewBtn");
+            if (reviewContainer.classList.contains("hidden")) {
+                reviewContainer.classList.remove("hidden");
+                btn.textContent = "🔼 Sembunyikan Ulasan";
             } else {
-                reviewSection.classList.add('hidden');
-                toggleText.textContent = 'Lihat Pembahasan';
+                reviewContainer.classList.add("hidden");
+                btn.textContent = "📋 Lihat Ulasan Jawaban";
             }
         }
 
+        // Ulangi Kuis dari Awal
         function restartQuiz() {
-            playSound('click');
-            document.getElementById('resultScreen').classList.add('hidden');
-            document.getElementById('startScreen').classList.remove('hidden');
+            resultScreen.classList.add("hidden");
+            startScreen.classList.remove("hidden");
+            studentNameInput.value = studentName;
         }
     </script>
 </body>
